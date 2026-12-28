@@ -15,6 +15,35 @@ $query_filtros = http_build_query([
     'produto'       => $filtro_produto,
     'tipo_material' => $filtro_tipo,
 ]);
+
+// Os itens vão para o navegador como JSON, e o DataTables monta o HTML só das
+// linhas visíveis. Escritas direto no HTML, passavam de 5 MB com o período
+// inteiro do piloto, acima do limite de 4,5 MB de resposta da Vercel (mesmo
+// caso de listar.php).
+$itens_json = array_map(static function (array $l): array {
+    $ts         = strtotime($l['data_pesagem']);
+    $peso       = (float) $l['peso_material'];
+    $preco      = (float) $l['preco_un'];
+    $valor_item = $peso * $preco;
+    $compra     = (float) $l['compra_total_valor'];
+    return [
+        'id'         => (int) $l['id_pesagem'],
+        'ts'         => $ts,
+        'data'       => date('d/m/Y', $ts),
+        'hora'       => date('H:i', $ts),
+        'cliente'    => (string) $l['cliente_nome'],
+        'material'   => (string) $l['nm_material'],
+        'tipo'       => (string) $l['material_tipo'],
+        'peso'       => $peso,
+        'peso_fmt'   => relatorioCompraPeso($peso, $l['unidade_medida']),
+        'preco'      => $preco,
+        'preco_fmt'  => relatorioCompraMoeda($preco),
+        'valor'      => $valor_item,
+        'valor_fmt'  => relatorioCompraMoeda($valor_item),
+        'compra'     => $compra,
+        'compra_fmt' => relatorioCompraMoeda($compra),
+    ];
+}, $linhas);
 ?>
 <div class="container-fluid py-4">
     <div class="row justify-content-center">
@@ -156,44 +185,7 @@ $query_filtros = http_build_query([
                                         <th class="text-end pe-4">Valor Total (compra)</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                <?php foreach ($linhas as $l):
-                                    $peso  = (float) $l['peso_material'];
-                                    $preco = (float) $l['preco_un'];
-                                    $valorItem = $peso * $preco;
-                                ?>
-                                    <tr>
-                                        <td class="ps-4">
-                                            <a href="<?= $url_base ?>/compras/detalhe?id=<?= (int) $l['id_pesagem'] ?>">
-                                                #<?= (int) $l['id_pesagem'] ?>
-                                            </a>
-                                        </td>
-                                        <td data-order="<?= strtotime($l['data_pesagem']) ?>">
-                                            <?= date('d/m/Y', strtotime($l['data_pesagem'])) ?>
-                                            <small class="text-muted d-block"><?= date('H:i', strtotime($l['data_pesagem'])) ?></small>
-                                        </td>
-                                        <td><?= htmlspecialchars($l['cliente_nome']) ?></td>
-                                        <td>
-                                            <?= htmlspecialchars($l['nm_material']) ?>
-                                            <?php if ($l['material_tipo']): ?>
-                                                <small class="text-muted">/ <?= htmlspecialchars($l['material_tipo']) ?></small>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td class="text-end" data-order="<?= $peso ?>">
-                                            <?= relatorioCompraPeso($peso, $l['unidade_medida']) ?>
-                                        </td>
-                                        <td class="text-end" data-order="<?= $preco ?>">
-                                            <?= relatorioCompraMoeda($preco) ?>
-                                        </td>
-                                        <td class="text-end fw-semibold" style="color: var(--color-accent);" data-order="<?= $valorItem ?>">
-                                            <?= relatorioCompraMoeda($valorItem) ?>
-                                        </td>
-                                        <td class="text-end pe-4 text-muted" data-order="<?= (float) $l['compra_total_valor'] ?>">
-                                            <?= relatorioCompraMoeda((float) $l['compra_total_valor']) ?>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                                </tbody>
+                                <tbody></tbody>
                             </table>
                         </div>
                     </div>
@@ -292,7 +284,26 @@ $(function () {
         language: 'pt-BR'
     });
 
+    if (!$('#tabelaRelatorio').length) return;
+
+    // JSON_HEX_*: um nome com tag de fechamento ou aspas não fecha este bloco.
+    var itens = <?= json_encode($itens_json, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
+    var urlBase = <?= json_encode($url_base, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+
+    function esc(texto) {
+        return $('<div>').text(texto).html();
+    }
+
+    // Mostra (e busca) o texto formatado, mas ordena pelo número.
+    function formatado(campo) {
+        return function (valor, tipo, l) {
+            return tipo === 'display' || tipo === 'filter' ? esc(l[campo]) : valor;
+        };
+    }
+
     $('#tabelaRelatorio').DataTable({
+        "data": itens,
+        "deferRender": true, // só monta o HTML das linhas da página visível
         "autoWidth": false, // sem isto o DataTables grava um width inline e a tabela encolhe
         "pageLength": 5,
         "lengthMenu": [5, 10, 25, 50, 100],
@@ -301,9 +312,30 @@ $(function () {
         "dom": "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
                "<'row'<'col-sm-12'tr>>" +
                "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-        "columnDefs": [
-            { "orderable": false, "targets": [0] },
-            { "className": "text-end", "targets": [4, 5, 6, 7] }
+        "columns": [
+            { "data": "id", "orderable": false, "className": "ps-4", "render": function (id, tipo) {
+                return tipo === 'display'
+                    ? '<a href="' + urlBase + '/compras/detalhe?id=' + id + '">#' + id + '</a>'
+                    : '#' + id;
+            } },
+            { "data": "ts", "render": function (ts, tipo, l) {
+                if (tipo === 'display') return l.data + '<small class="text-muted d-block">' + l.hora + '</small>';
+                return tipo === 'filter' ? l.data + ' ' + l.hora : ts;
+            } },
+            { "data": "cliente", "render": function (nome, tipo) {
+                return tipo === 'display' ? esc(nome) : nome;
+            } },
+            { "data": "material", "render": function (nome, tipo, l) {
+                if (tipo !== 'display') return nome + (l.tipo ? ' / ' + l.tipo : '');
+                return esc(nome) + (l.tipo ? ' <small class="text-muted">/ ' + esc(l.tipo) + '</small>' : '');
+            } },
+            { "data": "peso", "className": "text-end", "render": formatado('peso_fmt') },
+            { "data": "preco", "className": "text-end", "render": formatado('preco_fmt') },
+            { "data": "valor", "className": "text-end fw-semibold", "render": function (valor, tipo, l) {
+                if (tipo === 'filter') return l.valor_fmt;
+                return tipo === 'display' ? '<span style="color: var(--color-accent);">' + l.valor_fmt + '</span>' : valor;
+            } },
+            { "data": "compra", "className": "text-end pe-4 text-muted", "render": formatado('compra_fmt') }
         ]
     });
 });

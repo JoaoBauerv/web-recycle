@@ -74,7 +74,7 @@ $compra_cancelada = ($pesagem['status'] ?? 'ativa') === 'cancelada';
                     </nav>
                     <h2 class="mb-0 fw-bold">Detalhes da Compra</h2>
                 </div>
-                <div class="d-flex gap-2">
+                <div class="d-flex flex-wrap gap-2">
                     <a href="<?=$url_base?>/compras/comprovante?id=<?=$id_pesagem?>" class="btn btn-outline-primary">
                         <i class="bi bi-receipt me-1"></i>
                         Ver Comprovante

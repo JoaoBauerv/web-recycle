@@ -324,7 +324,7 @@ $pronto_para_finalizar = $fornecedor_selecionado && $total_itens > 0;
         </div>
 
         <!-- Coluna direita: resumo e itens -->
-        <div class="col-lg-7">
+        <div class="col-lg-7" id="coluna-resumo">
             <div class="card h-100">
                 <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
                     <h5 class="mb-0 fw-semibold"><i class="bi bi-receipt me-2"></i>3. Resumo da venda</h5>
@@ -520,5 +520,13 @@ $(function () {
     quantidade.addEventListener('input', atualizarSubtotal);
     tara.addEventListener('input', atualizarSubtotal);
     precoUn.addEventListener('input', atualizarSubtotal);
+
+    <?php if (isset($_POST['adicionar_material']) && $erro_form === ''): ?>
+    // No celular o resumo fica abaixo do formulário: sem isto a página volta ao
+    // topo e o operador não vê que o item entrou.
+    if (window.matchMedia('(max-width: 991.98px)').matches) {
+        document.getElementById('coluna-resumo').scrollIntoView({ block: 'start' });
+    }
+    <?php endif; ?>
 });
 </script>

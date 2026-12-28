@@ -369,6 +369,15 @@ require 'banco.php';
 
         /* Responsive */
         @media (max-width: 768px) {
+            /* O menu quebra em várias linhas e, fixo, cobriria o título. */
+            header {
+                position: relative;
+            }
+
+            .hero {
+                padding: 3rem 20px;
+            }
+
             .hero h1 {
                 font-size: 2.2rem;
             }
@@ -639,7 +648,9 @@ require 'banco.php';
                 e.preventDefault();
                 const target = document.querySelector(this.getAttribute('href'));
                 if (target) {
-                    const headerHeight = document.querySelector('header').offsetHeight;
+                    const header = document.querySelector('header');
+                    // No celular o cabeçalho não é fixo e não cobre o destino.
+                    const headerHeight = getComputedStyle(header).position === 'fixed' ? header.offsetHeight : 0;
                     const targetPosition = target.offsetTop - headerHeight - 20;
                     
                     window.scrollTo({

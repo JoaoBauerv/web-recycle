@@ -214,6 +214,7 @@ $total_geral = (float) $resumo['total'];
                     <?php if (!$por_categoria): ?>
                         <p class="text-muted text-center py-4 mb-0">Nenhuma despesa no período.</p>
                     <?php else: ?>
+                        <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0 small">
                             <thead class="table-light">
                                 <tr><th class="ps-3">Categoria</th><th class="text-end">Total</th>
@@ -243,6 +244,7 @@ $total_geral = (float) $resumo['total'];
                             <?php endforeach; ?>
                             </tbody>
                         </table>
+                        </div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -258,6 +260,7 @@ $total_geral = (float) $resumo['total'];
                     <?php if (!$por_centro): ?>
                         <p class="text-muted text-center py-4 mb-0">Nenhuma despesa no período.</p>
                     <?php else: ?>
+                        <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0 small">
                             <thead class="table-light">
                                 <tr><th class="ps-3">Centro</th><th class="text-end">Parcelas</th><th class="text-end pe-3">Total</th></tr>
@@ -272,6 +275,7 @@ $total_geral = (float) $resumo['total'];
                             <?php endforeach; ?>
                             </tbody>
                         </table>
+                        </div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -287,6 +291,7 @@ $total_geral = (float) $resumo['total'];
                     <?php if (!$por_mes): ?>
                         <p class="text-muted text-center py-4 mb-0">Nenhuma despesa no período.</p>
                     <?php else: ?>
+                        <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0 small">
                             <thead class="table-light">
                                 <tr><th class="ps-3">Mês</th><th class="text-end">Total</th><th class="text-end pe-3">Pago</th></tr>
@@ -301,6 +306,7 @@ $total_geral = (float) $resumo['total'];
                             <?php endforeach; ?>
                             </tbody>
                         </table>
+                        </div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -316,6 +322,7 @@ $total_geral = (float) $resumo['total'];
                     <?php if (!$por_favorecido): ?>
                         <p class="text-muted text-center py-4 mb-0">Nenhuma despesa no período.</p>
                     <?php else: ?>
+                        <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0 small">
                             <thead class="table-light">
                                 <tr><th class="ps-3">Favorecido</th><th class="text-end">Parcelas</th><th class="text-end pe-3">Total</th></tr>
@@ -330,6 +337,7 @@ $total_geral = (float) $resumo['total'];
                             <?php endforeach; ?>
                             </tbody>
                         </table>
+                        </div>
                     <?php endif; ?>
                 </div>
             </div>

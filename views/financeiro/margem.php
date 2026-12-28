@@ -97,7 +97,7 @@ $parados = array_filter($materiais, fn($m) => in_array($m['faixa_giro']['chave']
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-3 d-flex gap-2">
+                <div class="col-md-3 d-flex flex-wrap gap-2">
                     <button type="submit" class="btn btn-primary flex-grow-1">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i> Filtrar
                     </button>

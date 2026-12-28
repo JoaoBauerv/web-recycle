@@ -210,7 +210,7 @@ $usuarios   = $pdo->query("SELECT id_usuario, nome FROM usuario WHERE status = 1
                     <input type="text" name="valor_max" id="valor_max" class="form-control" inputmode="decimal"
                            value="<?= $f_max !== null ? financeiroNum($f_max) : '' ?>">
                 </div>
-                <div class="col-md-3 d-flex gap-2">
+                <div class="col-md-3 d-flex flex-wrap gap-2">
                     <button type="submit" class="btn btn-primary flex-grow-1">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i> Filtrar
                     </button>
