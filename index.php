@@ -194,7 +194,7 @@ require 'banco.php';
 
         .services-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
             gap: 2rem;
             margin-top: 2rem;
         }
@@ -235,7 +235,7 @@ require 'banco.php';
 
         .process-steps {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
             gap: 2rem;
             margin-top: 2rem;
         }
@@ -272,7 +272,7 @@ require 'banco.php';
 
         .contact-content {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
             gap: 2rem;
             margin-top: 2rem;
         }
@@ -326,7 +326,7 @@ require 'banco.php';
 
         .materials-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
             gap: 1rem;
             margin-top: 1rem;
         }
@@ -591,7 +591,7 @@ require 'banco.php';
 
     <footer>
         <div class="container">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; text-align: left; margin-bottom: 2rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 2rem; text-align: left; margin-bottom: 2rem;">
                 <div>
                     <h3 style="color: #27ae60; margin-bottom: 1rem;">ReciclaFácil</h3>
                     <p>Facilitando a coleta e separação de materiais recicláveis para um futuro mais sustentável.</p>

@@ -346,7 +346,7 @@ $badge_situacao = [
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
-                            <table class="table table-sm table-bordered mb-0 small">
+                            <table class="table table-sm table-bordered mb-0 small" data-sem-cartoes>
                                 <thead class="table-light">
                                     <tr>
                                         <th style="width:44px;">#</th>

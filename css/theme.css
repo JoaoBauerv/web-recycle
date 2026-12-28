@@ -172,21 +172,20 @@ a { cursor: pointer; }
   box-shadow: var(--shadow-sm);
 }
 
-.sidebar-toggle {
-  display: none;
-  position: fixed;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 1060;
+.barra-topo,
+.sidebar-fechar { display: none; }
+
+.sidebar-toggle,
+.sidebar-fechar {
   width: 44px;
   height: 44px;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-sm);
   border: none;
-  background: var(--color-primary);
+  background: transparent;
   color: #fff;
-  box-shadow: var(--shadow-md);
 }
 
 .sidebar-backdrop {
@@ -197,8 +196,41 @@ a { cursor: pointer; }
   z-index: 1040;
 }
 
-@media (max-width: 767.98px) {
+/* Até 992px: inclui tablet em pé e celular deitado, onde 250px de menu fixo
+   tomariam um terço da tela. */
+@media (max-width: 991.98px) {
+  .barra-topo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 1030;
+    height: 56px;
+    padding: 0 0.5rem;
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: var(--shadow-md);
+  }
+
+  .barra-topo-nome {
+    font-family: 'Lexend', 'Segoe UI', sans-serif;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .sidebar-toggle { display: inline-flex; }
+
+  .sidebar-fechar {
+    display: inline-flex;
+    position: absolute;
+    top: 0.75rem;
+    right: 0.5rem;
+  }
+
+  .sidebar-brand { padding-right: 2.75rem; }
 
   .sidebar {
     position: fixed;
@@ -208,18 +240,27 @@ a { cursor: pointer; }
     height: 100dvh;   /* desconta a barra do navegador no celular */
     z-index: 1050;
     transform: translateX(-100%);
+    /* Fechada, sai também da navegação por teclado e do leitor de tela. */
+    visibility: hidden;
+    transition: transform 200ms ease, visibility 200ms;
     box-shadow: var(--shadow-lg);
   }
 
-  .sidebar.show { transform: translateX(0); }
+  .sidebar.show { transform: translateX(0); visibility: visible; }
+
+  .sidebar .nav-link { min-height: 44px; }
 
   .sidebar-backdrop.show { display: block; }
 
   .content {
     margin-left: 0 !important;
-    padding-top: 4rem !important;
+    padding: calc(56px + 0.25rem) 0.25rem 1rem !important;
   }
 }
+
+/* Um item flex não encolhe abaixo do conteúdo: sem isto uma tabela larga
+   alarga a página inteira e o .table-responsive nunca chega a rolar. */
+.content { min-width: 0; }
 
 /* ---------------------------------------------------------------------- */
 /* Menu do usuário logado, no rodapé da sidebar                           */
@@ -517,6 +558,119 @@ table.dataTable {
 /* Barra de busca/paginação do DataTables sem encostar nas bordas do card. */
 .dataTables_wrapper .row {
   align-items: center;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Celular                                                                */
+/* ---------------------------------------------------------------------- */
+
+@media (max-width: 991.98px) {
+  /* Alvo de toque confortável. Fonte de 16px nos campos: abaixo disso o
+     Safari do iPhone dá zoom na página ao focar. */
+  .content .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .content .btn-sm { min-width: 44px; }
+
+  .content .form-control,
+  .content .form-select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .content .form-check-input:not([role="switch"]) { width: 1.35em; height: 1.35em; }
+
+  .select2-container--default .select2-selection--single { height: 44px; }
+  .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 42px; }
+  .select2-container--default .select2-selection--single .select2-selection__arrow { height: 42px; }
+  .select2-container .select2-search__field { font-size: 16px; min-height: 40px; }
+  .select2-results__option { padding: 0.65rem 0.75rem; }
+
+  .content .btn-group { flex-wrap: wrap; max-width: 100%; }
+}
+
+/* Tabelas do DataTables fora de um .table-responsive também rolam sozinhas. */
+.dataTables_wrapper > .row > [class*="col-"]:has(table) { overflow-x: auto; }
+
+@media (max-width: 767.98px) {
+  /* Indicadores lado a lado: sem o ícone sobra largura para o valor inteiro. */
+  .col-6 > .card-indicador .indicador-icone { display: none; }
+  .col-6 > .card-indicador .indicador-valor { overflow-wrap: anywhere; }
+
+  /* Tabelas em cartões: js/tabelas-celular.js põe a classe e o data-rotulo. */
+  .tabela-cartoes,
+  .tabela-cartoes > tbody,
+  .tabela-cartoes > tfoot,
+  .tabela-cartoes > * > tr { display: block; width: 100%; }
+
+  .tabela-cartoes > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tabela-cartoes > tbody > tr,
+  .tabela-cartoes > tfoot > tr {
+    padding: 0.5rem 0.25rem;
+    border-bottom: 6px solid var(--color-muted);
+  }
+
+  .tabela-cartoes > :not(thead) > tr > td,
+  .tabela-cartoes > :not(thead) > tr > th {
+    /* flow-root + float: a célula mistura texto solto e <small>, que em flex
+       virariam colunas separadas. */
+    display: flow-root;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0.4rem 0.75rem !important;
+    border: 0;
+    text-align: right !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  .tabela-cartoes [data-rotulo]::before {
+    content: attr(data-rotulo);
+    float: left;
+    max-width: 45%;
+    margin-right: 0.75rem;
+    text-align: left;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-muted-foreground);
+  }
+
+  .tabela-cartoes > tbody > tr > td.celula-titulo { font-size: 1.05rem; font-weight: 600; }
+  .tabela-cartoes > :not(thead) > tr > .celula-larga { text-align: center !important; }
+  .tabela-cartoes > :not(thead) > tr > td:empty { display: none; }
+  .tabela-cartoes .text-truncate { max-width: none !important; white-space: normal; }
+
+  .table-responsive:has(.tabela-cartoes) {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Controles do DataTables */
+  .dataTables_wrapper > .row { margin-left: 0; margin-right: 0; }
+  .dataTables_wrapper > .row > [class*="col-"] { padding: 0 0.75rem !important; }
+  .dataTables_wrapper > .row > [class*="col-"]:has(table) { padding: 0 !important; }
+  div.dataTables_wrapper div.dataTables_filter label { display: block; text-align: left; }
+  div.dataTables_wrapper div.dataTables_filter input { display: block; width: 100%; margin: 0.25rem 0 0; }
+  div.dataTables_wrapper div.dataTables_length { padding-top: 0.75rem; text-align: left; }
+  div.dataTables_wrapper div.dataTables_length label { white-space: normal; }
+  div.dataTables_wrapper div.dataTables_info { white-space: normal; }
+  div.dataTables_wrapper div.dataTables_paginate ul.pagination { flex-wrap: wrap; justify-content: center; gap: 0.25rem; padding-bottom: 0.75rem; }
+  .dataTables_paginate .page-link { min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+}
+
+.ordenar-celular { padding: 0.75rem; }
+
+@media (min-width: 768px) {
+  .ordenar-celular { display: none; }
+}
+
+@media print {
+  .barra-topo { display: none !important; }
 }
 
 /* ---------------------------------------------------------------------- */

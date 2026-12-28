@@ -46,9 +46,13 @@ if (!empty($_SESSION['id_usuario'])) {
 
 $eh_admin = ($dados_usuario['permissao'] ?? '') === 'Admin';
 ?>
-<button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Abrir menu" aria-controls="appSidebar" aria-expanded="false">
-    <i class="bi bi-list fs-4" aria-hidden="true"></i>
-</button>
+<!-- Barra do topo: só aparece no celular (css/theme.css), onde a sidebar fica recolhida. -->
+<div class="barra-topo">
+    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Abrir menu" aria-controls="appSidebar" aria-expanded="false">
+        <i class="bi bi-list fs-4" aria-hidden="true"></i>
+    </button>
+    <span class="barra-topo-nome"><?= htmlspecialchars($_ENV['APP_NAME'] ?? 'Reciclagem') ?></span>
+</div>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
 <!-- w-100: sem isto este wrapper é um item flex sem grow dentro do <main>, encolhe
@@ -56,6 +60,10 @@ $eh_admin = ($dados_usuario['permissao'] ?? '') === 'Admin';
      esquerda em vez de ocupar (e centralizar no) espaço disponível. -->
 <div class="d-flex w-100">
     <nav class="sidebar d-flex flex-column p-3 text-white" id="appSidebar" aria-label="Menu principal">
+
+        <button type="button" class="sidebar-fechar" id="sidebarFechar" aria-label="Fechar menu">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
 
         <a href="<?= $url_base ?>/<?= $logado ? 'index2' : 'index' ?>.php" class="sidebar-brand text-white text-decoration-none">
             <i class="bi bi-recycle" aria-hidden="true"></i>
@@ -230,6 +238,7 @@ $eh_admin = ($dados_usuario['permissao'] ?? '') === 'Admin';
                 sidebar.classList.contains('show') ? closeSidebar() : openSidebar();
             });
             backdrop.addEventListener('click', closeSidebar);
+            document.getElementById('sidebarFechar').addEventListener('click', closeSidebar);
             sidebar.querySelectorAll('a').forEach(function (link) {
                 link.addEventListener('click', closeSidebar);
             });

@@ -183,6 +183,8 @@ $router_managed = true;
     <!-- Idioma e ajustes comuns das tabelas. Precisa vir DEPOIS do dataTables
          e ANTES das telas, que leem $.fn.dataTable.defaults ao inicializar. -->
     <script src="<?= $url_base ?>/js/tabelas.js"></script>
+    <!-- Tabelas viram cartões no celular (estilo em css/theme.css). -->
+    <script src="<?= $url_base ?>/js/tabelas-celular.js"></script>
     <script src="https://unpkg.com/filepond/dist/filepond.min.js"></script>
     <script src="https://unpkg.com/filepond-plugin-file-encode/dist/filepond-plugin-file-encode.min.js"></script>
     <script src="https://unpkg.com/filepond-plugin-file-validate-type/dist/filepond-plugin-file-validate-type.min.js"></script>
